@@ -147,7 +147,7 @@ process_instance() {
   # in main.bicep.
   deps_json=$(az cognitiveservices account deployment list \
     --name "$name" --resource-group "$rg" --subscription "$sub" \
-    --query "[].{modelName:name, modelCatalogName:properties.model.name, modelVersion:properties.model.version, modelFormat:properties.model.format}" \
+    --query "[].{modelName:name, modelCatalogName:properties.model.name, modelVersion:properties.model.version, modelFormat:properties.model.format, skuName:sku.name, skuCapacity:sku.capacity}" \
     -o json 2>/dev/null | tr -d '\n') || deps_json="[]"
 
   dep_count=$(az cognitiveservices account deployment list \

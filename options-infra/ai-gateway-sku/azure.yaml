@@ -1,0 +1,37 @@
+name: ai-gateway-sku
+infra:
+  provider: bicep
+  path: .
+  module: main
+hooks:
+  preprovision:
+    posix:
+      shell: sh
+      interactive: true
+      continueOnError: false
+      run: |
+        set -eu
+        sh ../scripts/preprovision-select-foundry-instances.sh
+        sh ../scripts/preprovision-list-foundry-models.sh
+        python3 scripts/normalize.py
+    windows:
+      shell: pwsh
+      interactive: true
+      continueOnError: false
+      run: |
+        $ErrorActionPreference = 'Stop'
+        & '../scripts/preprovision-list-foundry-models.ps1'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python scripts/normalize.py
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  postprovision:
+    posix:
+      shell: sh
+      continueOnError: false
+      run: python3 scripts/configure-monitoring.py
+    windows:
+      shell: pwsh
+      continueOnError: false
+      run: |
+        python scripts/configure-monitoring.py
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

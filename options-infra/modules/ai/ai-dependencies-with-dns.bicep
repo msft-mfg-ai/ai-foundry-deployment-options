@@ -4,6 +4,9 @@ param location string = resourceGroup().location
 @description('Location for the dependency resources (Storage, AI Search, Cosmos DB). Defaults to `location`. Use a different region when the primary location does not allow one of the services (e.g. AI Search in eastus2).')
 param dependenciesLocation string = location
 
+@description('Location for a newly created AI Search service. Defaults to the dependency location.')
+param aiSearchLocation string = dependenciesLocation
+
 param tags object = {}
 param resourceToken string
 param aiServicesName string
@@ -41,6 +44,7 @@ module ai_dependencies '../ai-dependencies/standard-dependent-resources.bicep' =
   name: 'ai-dependencies-deployment'
   params: {
     location: dependenciesLocation
+    aiSearchLocation: aiSearchLocation
     tags: tags
     azureStorageName: azureStorageName
     aiSearchName: aiSearchName

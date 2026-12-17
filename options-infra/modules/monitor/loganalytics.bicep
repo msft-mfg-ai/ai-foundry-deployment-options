@@ -17,6 +17,8 @@ param privateEndpointSubnetId string = ''
 param privateEndpointName string = ''
 param publicNetworkAccessForIngestion string = 'Enabled'
 param publicNetworkAccessForQuery string = 'Enabled'
+@description('Enable native OTLP ingestion for newly created Application Insights components.')
+param enableOtlpIngestion bool = false
 
 var useExistingLogAnalytics = !empty(existingLogAnalyticsName)
 var useExistingAppInsights = !empty(existingApplicationInsightsName)
@@ -68,14 +70,16 @@ resource newApplicationInsightsResource 'Microsoft.Insights/components@2020-02-0
   location: location
   tags: tags
   kind: 'web'
-  properties: {
+  properties: union({
     Application_Type: 'web'
     WorkspaceResourceId: newLogAnalyticsResource.id
     publicNetworkAccessForIngestion: publicNetworkAccessForIngestion
     publicNetworkAccessForQuery: publicNetworkAccessForQuery
     // enable local auth for APIM integration
     DisableLocalAuth: false
-  }
+  }, enableOtlpIngestion ? {
+    AzureMonitorWorkspaceIngestionMode: 'Enabled'
+  } : {})
 }
 
 resource azureMonitorPrivateLinkScope 'Microsoft.Insights/privateLinkScopes@2021-07-01-preview' existing = if (!empty(azureMonitorPrivateLinkScopeName)) {

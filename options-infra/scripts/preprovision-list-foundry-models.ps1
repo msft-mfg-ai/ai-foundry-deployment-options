@@ -132,7 +132,7 @@ function Get-FoundryInstance {
 
   $depsJson = az cognitiveservices account deployment list `
     --name $name --resource-group $rg --subscription $sub `
-    --query '[].{modelName:name, modelCatalogName:properties.model.name, modelVersion:properties.model.version, modelFormat:properties.model.format}' -o json 2>$null
+    --query '[].{modelName:name, modelCatalogName:properties.model.name, modelVersion:properties.model.version, modelFormat:properties.model.format, skuName:sku.name, skuCapacity:sku.capacity}' -o json 2>$null
   if ($LASTEXITCODE -ne 0) { $depsJson = '[]' }
 
   $deployments = @()
@@ -143,7 +143,7 @@ function Get-FoundryInstance {
     az cognitiveservices account deployment list `
       --name $name --resource-group $rg --subscription $sub `
       --query '[].{Name:name, Model:properties.model.name, Version:properties.model.version, Format:properties.model.format, SKU:sku.name, Capacity:sku.capacity}' `
-      -o table 2>$null | ForEach-Object { "   $_" }
+      -o table 2>$null | ForEach-Object { Write-Host "   $_" }
   } else {
     Write-Warn 'No deployments found on this account.'
   }

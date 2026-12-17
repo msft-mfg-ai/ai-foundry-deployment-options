@@ -18,7 +18,11 @@ param sku string = 'basic'
 
 param tags object = {}
 
-resource aiSearch 'Microsoft.Search/searchServices@2024-06-01-preview' = {
+@description('Agentic retrieval billing plan, separate from the Search SKU and semantic ranker plan.')
+@allowed(['free', 'standard'])
+param knowledgeRetrieval string = 'free'
+
+resource aiSearch 'Microsoft.Search/searchServices@2026-03-01-preview' = {
   name: aiSearchName
   location: location
   tags: tags
@@ -30,13 +34,14 @@ resource aiSearch 'Microsoft.Search/searchServices@2024-06-01-preview' = {
     disableLocalAuth: true
     replicaCount: 1
     partitionCount: 1
-    hostingMode: 'default'
+    hostingMode: 'Default'
     publicNetworkAccess: 'enabled'
     networkRuleSet: {
       bypass: 'AzureServices'
       ipRules: []
     }
     semanticSearch: 'free'
+    knowledgeRetrieval: knowledgeRetrieval
   }
 }
 

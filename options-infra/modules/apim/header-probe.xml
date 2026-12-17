@@ -1,0 +1,36 @@
+<policies>
+  <inbound>
+    <check-header name="api-key" failed-check-httpcode="401" failed-check-error-message="Probe authentication required" ignore-case="false">
+      <value>{{caller-header-probe-key}}</value>
+    </check-header>
+    <rate-limit-by-key calls="12" renewal-period="60" counter-key="@(&quot;caller-header-probe&quot;)" />
+    <trace source="caller-header-probe" severity="information">
+      <message>@{
+        var names = new [] { "x-header-probe-id", "apim-probe-id", "x-apim-probe-id", "x-ms-foundry-cost-context", "apim-cost-context", "x-apim-cost-context", "x-probe-connection" };
+        var result = new JObject();
+        result["apim_request_id"] = context.RequestId.ToString();
+        foreach (var name in names) {
+          result[name] = context.Request.Headers.GetValueOrDefault(name, "").Substring(0, Math.Min(512, context.Request.Headers.GetValueOrDefault(name, "").Length));
+        }
+        return result.ToString(Newtonsoft.Json.Formatting.None);
+      }</message>
+    </trace>
+    <set-header name="api-key" exists-action="delete" />
+    <authentication-managed-identity resource="https://cognitiveservices.azure.com" />
+    <set-backend-service base-url="https://aif-7svmo7z5cmxlm.openai.azure.com/openai/v1" />
+    <rewrite-uri template="@(context.Operation.Id == &quot;chat&quot; ? &quot;/chat/completions&quot; : (context.Operation.Id == &quot;images&quot; ? &quot;/images/generations&quot; : &quot;/responses&quot;))" copy-unmatched-params="false" />
+  </inbound>
+  <backend>
+    <forward-request timeout="90" />
+  </backend>
+  <outbound>
+    <set-header name="x-header-probe-apim-id" exists-action="override">
+      <value>@(context.RequestId.ToString())</value>
+    </set-header>
+  </outbound>
+  <on-error>
+    <set-header name="x-header-probe-apim-id" exists-action="override">
+      <value>@(context.RequestId.ToString())</value>
+    </set-header>
+  </on-error>
+</policies>

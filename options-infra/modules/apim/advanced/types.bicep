@@ -32,6 +32,9 @@ type foundryDeploymentType = {
 
   @description('SKU capacity units for the deployment. Only used when deploying a new Foundry instance (createFoundryDeployments path). Ignored when the deployment already exists on the backing instance.')
   skuCapacity: int?
+
+  @description('Discovered deployment SKU, used by native gateway policy validation.')
+  skuName: string?
 }
 
 // -- Foundry Instance (existing, passed as parameter) -------------------------

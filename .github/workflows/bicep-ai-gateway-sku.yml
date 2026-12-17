@@ -1,0 +1,41 @@
+name: 'Bicep: ai-gateway-sku'
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'options-infra/ai-gateway-sku/**'
+      - 'options-infra/modules/**'
+      - 'options-infra/scripts/preprovision-*foundry*.sh'
+      - 'options-infra/scripts/preprovision-*foundry*.ps1'
+      - 'options-infra/scripts/tests/test_foundry_discovery_powershell.py'
+      - '.github/workflows/bicep-ai-gateway-sku.yml'
+      - '.github/workflows/bicep-validate-reusable.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'options-infra/ai-gateway-sku/**'
+      - 'options-infra/modules/**'
+      - 'options-infra/scripts/preprovision-*foundry*.sh'
+      - 'options-infra/scripts/preprovision-*foundry*.ps1'
+      - 'options-infra/scripts/tests/test_foundry_discovery_powershell.py'
+      - '.github/workflows/bicep-ai-gateway-sku.yml'
+      - '.github/workflows/bicep-validate-reusable.yml'
+
+jobs:
+  validate:
+    uses: ./.github/workflows/bicep-validate-reusable.yml
+    with:
+      bicep-file: main.bicep
+      working-directory: options-infra/ai-gateway-sku
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test PowerShell Foundry discovery
+        run: |
+          command -v pwsh
+          python3 -m unittest discover -s options-infra/scripts/tests -p test_foundry_discovery_powershell.py -v
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --locked pytest -q
+        working-directory: options-infra/ai-gateway-sku/tests
